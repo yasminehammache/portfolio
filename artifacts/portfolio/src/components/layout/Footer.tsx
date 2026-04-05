@@ -1,23 +1,30 @@
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { useContent } from "@/context/ContentContext";
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const { content } = useContent();
+  const { footer, visibility } = content;
+
+  if (!visibility.footer) return null;
 
   return (
-    <footer className="py-8 bg-background border-t border-border/50 text-center relative z-10">
-      <div className="container mx-auto px-6">
-        <div className="flex flex-col items-center justify-center gap-4">
-          <a href="#hero" className="text-xl font-bold font-sans tracking-tight text-foreground flex items-center gap-2 mb-2">
-            <span className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center font-mono text-[10px]">AM</span>
-            {PORTFOLIO_DATA.personal.name}
-          </a>
-          <p className="text-muted-foreground text-sm font-mono">
-            Built with React & Tailwind CSS
-          </p>
-          <p className="text-muted-foreground/60 text-sm">
-            © {currentYear} {PORTFOLIO_DATA.personal.name}. All rights reserved.
-          </p>
-        </div>
+    <footer className="site-footer container">
+      <div className="footer-inner">
+        <p className="footer-copy">{footer.copyright}</p>
+        {footer.socialLinks && footer.socialLinks.length > 0 && (
+          <div className="footer-socials">
+            {footer.socialLinks.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-link"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </footer>
   );

@@ -1,38 +1,44 @@
-import { motion } from "framer-motion";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { useEffect, useRef } from "react";
+import { useContent } from "@/context/ContentContext";
 
 export function About() {
+  const { content } = useContent();
+  const { about, visibility } = content;
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const reveals = el.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    reveals.forEach((r) => observer.observe(r));
+    return () => observer.disconnect();
+  }, []);
+
+  if (!visibility.about) return null;
+
   return (
-    <section id="about" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="flex flex-col lg:flex-row gap-16 items-start">
-          
-          <motion.div 
-            className="lg:w-1/3"
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 flex items-center gap-4">
-              <span className="text-primary font-mono text-xl">01.</span> 
-              About Me
-            </h2>
-            <div className="w-20 h-1 bg-primary rounded-full"></div>
-          </motion.div>
-          
-          <motion.div 
-            className="lg:w-2/3 space-y-6 text-lg text-muted-foreground"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            {PORTFOLIO_DATA.about.bio.map((paragraph, index) => (
-              <p key={index} className="leading-relaxed">{paragraph}</p>
-            ))}
-          </motion.div>
-          
+    <section className="section container" id="about" ref={sectionRef}>
+      <div className="badge reveal">{about.badge}</div>
+      <h2 className="section-title reveal">{about.title}</h2>
+      <p className="section-subtitle reveal">{about.subtitle}</p>
+
+      <div className="about-grid">
+        <div className="about-card glass reveal">
+          <h3>{about.card1Title}</h3>
+          <p>{about.card1Text}</p>
+        </div>
+
+        <div className="about-card glass reveal">
+          <h3>{about.card2Title}</h3>
+          <p>{about.card2Text}</p>
         </div>
       </div>
     </section>

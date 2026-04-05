@@ -1,93 +1,97 @@
-import { motion } from "framer-motion";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { useContent } from "@/context/ContentContext";
 
 export function Projects() {
+  const { content } = useContent();
+  const { projects, visibility } = content;
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const reveals = el.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    reveals.forEach((r) => observer.observe(r));
+
+    const tiltCards = el.querySelectorAll<HTMLElement>(".tilt-card");
+    const handlers: { card: HTMLElement; move: (e: MouseEvent) => void; leave: () => void }[] = [];
+    tiltCards.forEach((card) => {
+      const move = (e: MouseEvent) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateY = ((x / rect.width) - 0.5) * 12;
+        const rotateX = ((y / rect.height) - 0.5) * -12;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+      };
+      const leave = () => {
+        card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+      };
+      card.addEventListener("mousemove", move);
+      card.addEventListener("mouseleave", leave);
+      handlers.push({ card, move, leave });
+    });
+
+    return () => {
+      observer.disconnect();
+      handlers.forEach(({ card, move, leave }) => {
+        card.removeEventListener("mousemove", move);
+        card.removeEventListener("mouseleave", leave);
+      });
+    };
+  }, [projects.items]);
+
+  if (!visibility.projects) return null;
+
   return (
-    <section id="projects" className="py-32 relative">
-      <div className="container mx-auto px-6 md:px-12">
-        
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5 }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 flex items-center gap-4">
-            <span className="text-primary font-mono text-xl">03.</span> 
-            Selected Work
-          </h2>
-          <div className="w-20 h-1 bg-primary rounded-full"></div>
-        </motion.div>
+    <section className="section container" id="projects" ref={sectionRef}>
+      <div className="badge reveal">{projects.badge}</div>
+      <h2 className="section-title reveal">{projects.title}</h2>
+      <p className="section-subtitle reveal">{projects.subtitle}</p>
 
-        <div className="space-y-32">
-          {PORTFOLIO_DATA.projects.map((project, index) => (
-            <motion.div 
-              key={project.id}
-              className={`flex flex-col ${index % 2 !== 0 ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-8 lg:gap-16 group`}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.7 }}
-            >
-              
-              {/* Project Image */}
-              <div className="w-full lg:w-3/5 relative">
-                <a 
-                  href={project.link} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block relative rounded-xl overflow-hidden aspect-[16/9] border border-border/50 shadow-2xl transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-primary/20 group-hover:border-primary/50"
-                  data-testid={`project-image-${project.id}`}
-                >
-                  <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 mix-blend-overlay"></div>
-                  <img 
-                    src={project.image} 
-                    alt={project.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+      <div className="projects-grid">
+        {projects.items.map((project) => (
+          <article key={project.id} className="project-card glass tilt-card reveal">
+            <div className="project-visual">
+              {project.imageUrl && (
+                <img src={project.imageUrl} alt={project.title} />
+              )}
+            </div>
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            <div className="project-tags">
+              {project.tags.map((tag) => (
+                <span key={tag} className="chip">{tag}</span>
+              ))}
+            </div>
+            <div className="project-actions">
+              {project.liveUrl && project.liveUrl !== "#" && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  Live Demo
                 </a>
-              </div>
-
-              {/* Project Details */}
-              <div className={`w-full lg:w-2/5 ${index % 2 !== 0 ? 'lg:text-left' : 'lg:text-right'}`}>
-                <p className="text-primary font-mono text-sm mb-2">Featured Project</p>
-                <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-6 hover:text-primary transition-colors">
-                  <a href={project.link} target="_blank" rel="noopener noreferrer">
-                    {project.title}
-                  </a>
-                </h3>
-                
-                <div className={`bg-card/90 backdrop-blur-sm p-6 md:p-8 rounded-xl shadow-xl border border-border/50 mb-6 relative z-20 ${index % 2 !== 0 ? 'lg:-mr-12' : 'lg:-ml-12'}`}>
-                  <p className="text-muted-foreground text-base md:text-lg">
-                    {project.description}
-                  </p>
-                </div>
-                
-                <ul className={`flex flex-wrap gap-4 text-sm font-mono text-muted-foreground mb-8 ${index % 2 !== 0 ? 'justify-start' : 'justify-start lg:justify-end'}`}>
-                  {project.tech.map((tech) => (
-                    <li key={tech} className="px-2 py-1 rounded bg-secondary/30">{tech}</li>
-                  ))}
-                </ul>
-                
-                <div className={`flex gap-4 ${index % 2 !== 0 ? 'justify-start' : 'justify-start lg:justify-end'}`}>
-                  <a 
-                    href={project.link} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-foreground hover:text-primary transition-colors flex items-center gap-2 text-sm font-medium"
-                    data-testid={`project-link-${project.id}`}
-                  >
-                    View Project <ExternalLink size={16} />
-                  </a>
-                </div>
-              </div>
-              
-            </motion.div>
-          ))}
-        </div>
-
+              )}
+              {project.githubUrl && project.githubUrl !== "#" && (
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+                  GitHub
+                </a>
+              )}
+              {(!project.liveUrl || project.liveUrl === "#") && (!project.githubUrl || project.githubUrl === "#") && (
+                <>
+                  <a href="#" className="btn btn-primary">Live Demo</a>
+                  <a href="#" className="btn btn-outline">GitHub</a>
+                </>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
