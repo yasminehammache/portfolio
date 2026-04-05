@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Portfolio API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: content
+    description: Portfolio content management
+  - name: projects
+    description: Project management
+  - name: skills
+    description: Skills management
+  - name: contact
+    description: Contact form
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,253 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current admin session
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content:
+    get:
+      operationId: getContent
+      tags: [content]
+      summary: Get all portfolio content
+      responses:
+        "200":
+          description: Portfolio content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioContent"
+    put:
+      operationId: updateContent
+      tags: [content]
+      summary: Update portfolio content (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioContent"
+      responses:
+        "200":
+          description: Updated content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioContent"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/{id}:
+    put:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /skills:
+    get:
+      operationId: listSkills
+      tags: [skills]
+      summary: List all skill categories
+      responses:
+        "200":
+          description: Skill categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillCategory"
+    put:
+      operationId: updateSkills
+      tags: [skills]
+      summary: Replace all skill categories (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/SkillCategory"
+      responses:
+        "200":
+          description: Updated skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillCategory"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /contact:
+    post:
+      operationId: submitContact
+      tags: [contact]
+      summary: Submit contact form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactBody"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +288,293 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    LoginBody:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+
+    MeResponse:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type: string
+      required: [authenticated]
+
+    HeroStat:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required: [value, label]
+
+    HeroContent:
+      type: object
+      properties:
+        badgeText:
+          type: string
+        titleStart:
+          type: string
+        titleHighlight:
+          type: string
+        titleEnd:
+          type: string
+        subtitle:
+          type: string
+        ctaPrimaryText:
+          type: string
+        ctaPrimaryLink:
+          type: string
+        ctaSecondaryText:
+          type: string
+        ctaSecondaryLink:
+          type: string
+        stats:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeroStat"
+      required: [badgeText, titleStart, titleHighlight, titleEnd, subtitle, ctaPrimaryText, ctaPrimaryLink, ctaSecondaryText, ctaSecondaryLink, stats]
+
+    AboutCard:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+      required: [title, description]
+
+    AboutContent:
+      type: object
+      properties:
+        badgeText:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/AboutCard"
+      required: [badgeText, title, subtitle, cards]
+
+    ProcessStep:
+      type: object
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+      required: [number, title, description]
+
+    ProcessContent:
+      type: object
+      properties:
+        badgeText:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProcessStep"
+      required: [badgeText, title, subtitle, steps]
+
+    ContactInfo:
+      type: object
+      properties:
+        email:
+          type: string
+        github:
+          type: string
+        linkedin:
+          type: string
+        location:
+          type: string
+      required: [email, github, linkedin, location]
+
+    ContactContent:
+      type: object
+      properties:
+        badgeText:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        info:
+          $ref: "#/components/schemas/ContactInfo"
+        formTitle:
+          type: string
+        buttonText:
+          type: string
+      required: [badgeText, title, subtitle, info, formTitle, buttonText]
+
+    NavbarContent:
+      type: object
+      properties:
+        logoText:
+          type: string
+        logoInitial:
+          type: string
+        ctaText:
+          type: string
+      required: [logoText, logoInitial, ctaText]
+
+    FooterContent:
+      type: object
+      properties:
+        text:
+          type: string
+        copyright:
+          type: string
+      required: [text, copyright]
+
+    SiteSettings:
+      type: object
+      properties:
+        siteTitle:
+          type: string
+        metaDescription:
+          type: string
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        accentColor:
+          type: string
+      required: [siteTitle, metaDescription, primaryColor, secondaryColor, accentColor]
+
+    PortfolioContent:
+      type: object
+      properties:
+        settings:
+          $ref: "#/components/schemas/SiteSettings"
+        navbar:
+          $ref: "#/components/schemas/NavbarContent"
+        hero:
+          $ref: "#/components/schemas/HeroContent"
+        about:
+          $ref: "#/components/schemas/AboutContent"
+        process:
+          $ref: "#/components/schemas/ProcessContent"
+        contact:
+          $ref: "#/components/schemas/ContactContent"
+        footer:
+          $ref: "#/components/schemas/FooterContent"
+      required: [settings, navbar, hero, about, process, contact, footer]
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        liveDemoLink:
+          type: string
+        githubLink:
+          type: string
+        imageUrl:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+      required: [id, title, description, tags, featured, sortOrder]
+
+    CreateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        liveDemoLink:
+          type: string
+        githubLink:
+          type: string
+        imageUrl:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+      required: [title, description, tags, featured, sortOrder]
+
+    SkillCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        sortOrder:
+          type: integer
+      required: [id, name, description, skills, sortOrder]
+
+    ContactBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+      required: [name, email, message]
