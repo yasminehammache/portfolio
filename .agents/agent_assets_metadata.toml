@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "LtrNrtoKb1vmegl_P7HJI"
+uri = "file://artifacts/portfolio/src/assets/images/avatar.png"
+type = "image"
+title = "Developer profile illustration"
+
+[[generated]]
+id = "10absnOBejaHgcIM5sIBc"
+uri = "file://artifacts/portfolio/src/assets/images/project-1.png"
+type = "image"
+title = "Travel platform project thumbnail"
+
+[[generated]]
+id = "8xZayF8jiLPu6SwvmUnS7"
+uri = "file://artifacts/portfolio/src/assets/images/project-2.png"
+type = "image"
+title = "Booking system project thumbnail"
+
+[[generated]]
+id = "zLqetmlGQsD0LevvG75Bj"
+uri = "file://artifacts/portfolio/src/assets/images/project-3.png"
+type = "image"
+title = "Ecommerce app project thumbnail"
