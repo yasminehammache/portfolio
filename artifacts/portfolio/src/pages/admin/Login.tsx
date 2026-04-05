@@ -37,7 +37,7 @@ export function AdminLogin() {
               fontSize: "1.3rem",
               color: "white",
               marginBottom: 20,
-              boxShadow: "0 12px 24px rgba(139, 92, 246, 0.35)",
+              boxShadow: "0 12px 24px rgba(48, 109, 202, 0.45)",
             }}
           >
             A

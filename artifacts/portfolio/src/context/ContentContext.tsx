@@ -173,10 +173,10 @@ const GENERAL = {
   siteTitle: "3D Portfolio | Alex Morgan",
   metaDescription: "Modern 3D portfolio for a full-stack developer with creative UI, smooth animations, and responsive design.",
   logoText: "Alex.dev",
-  primaryColor: "#8b5cf6",
-  secondaryColor: "#22d3ee",
-  accentColor: "#f59e0b",
-  bgColor: "#0b1020",
+  primaryColor: "#306DCA",
+  secondaryColor: "#5CB5F4",
+  accentColor: "#ADE5FD",
+  bgColor: "#050A1A",
   textColor: "#f8fafc",
 };
 

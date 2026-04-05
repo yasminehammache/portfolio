@@ -103,7 +103,7 @@ export function SkillsEditor({ lang }: { lang: Lang }) {
               <label>Skills</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
                 {cat.skills.map((skill) => (
-                  <span key={skill} style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(139,92,246,0.15)", border: "1px solid rgba(139,92,246,0.2)", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span key={skill} style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(48,109,202,0.18)", border: "1px solid rgba(92,181,244,0.25)", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 6 }}>
                     {skill}
                     <button onClick={() => removeSkill(cat.id, skill)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.9rem", padding: 0, lineHeight: 1 }}>×</button>
                   </span>
