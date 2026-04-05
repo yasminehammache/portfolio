@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useContent } from "@/context/ContentContext";
+import type { Lang } from "@/context/LanguageContext";
 
-export function GeneralEditor() {
-  const { content, updateSection, resetToDefault, exportJSON, importJSON, updateContent } = useContent();
-  const [form, setForm] = useState(content.general);
+export function GeneralEditor({ lang }: { lang: Lang }) {
+  const { allContent, updateSection, resetToDefault, exportJSON, importJSON } = useContent();
+  const [form, setForm] = useState(allContent[lang].general);
   const [saved, setSaved] = useState(false);
   const [importError, setImportError] = useState("");
 
   const handleSave = () => {
-    updateSection("general", form);
+    updateSection(lang, "general", form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -19,7 +20,7 @@ export function GeneralEditor() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "portfolio-content.json";
+    a.download = "portfolio-multilang-content.json";
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -44,7 +45,7 @@ export function GeneralEditor() {
   };
 
   const handleReset = () => {
-    if (window.confirm("Reset all content to default? This cannot be undone.")) {
+    if (window.confirm("Reset ALL content (all languages) to default? This cannot be undone.")) {
       resetToDefault();
     }
   };
@@ -59,10 +60,10 @@ export function GeneralEditor() {
     { key: "textColor", label: "Text Color", type: "color" },
   ];
 
-  const { visibility } = content;
+  const visibility = allContent[lang].visibility;
 
   const handleVisibilityChange = (section: keyof typeof visibility) => {
-    updateSection("visibility", { ...visibility, [section]: !visibility[section] });
+    updateSection(lang, "visibility", { ...visibility, [section]: !visibility[section] });
   };
 
   return (
@@ -111,11 +112,11 @@ export function GeneralEditor() {
           <div key={section} className="admin-toggle">
             <input
               type="checkbox"
-              id={`vis-${section}`}
+              id={`vis-${section}-${lang}`}
               checked={visibility[section]}
               onChange={() => handleVisibilityChange(section)}
             />
-            <label htmlFor={`vis-${section}`} style={{ textTransform: "capitalize" }}>
+            <label htmlFor={`vis-${section}-${lang}`} style={{ textTransform: "capitalize" }}>
               Show {section} section
             </label>
           </div>
@@ -123,11 +124,11 @@ export function GeneralEditor() {
       </div>
 
       <div style={{ marginTop: 32 }}>
-        <h3>Data Management</h3>
+        <h3>Data Management (All Languages)</h3>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
           <button className="admin-btn-secondary" onClick={handleExport}>Export JSON</button>
           <button className="admin-btn-secondary" onClick={handleImport}>Import JSON</button>
-          <button className="admin-btn-danger" onClick={handleReset}>Reset to Default</button>
+          <button className="admin-btn-danger" onClick={handleReset}>Reset All to Default</button>
         </div>
         {importError && <p style={{ color: "#ef4444", marginTop: 8, fontSize: "0.9rem" }}>{importError}</p>}
       </div>

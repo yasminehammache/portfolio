@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { useContent } from "@/context/ContentContext";
+import { useTranslatedContent } from "@/context/ContentContext";
+import { useLanguage, LANGUAGES, type Lang } from "@/context/LanguageContext";
 
 export function Navbar() {
-  const { content } = useContent();
+  const content = useTranslatedContent();
   const { navbar } = content;
+  const { lang, setLang } = useLanguage();
   const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const navLinksRef = useRef<HTMLUListElement>(null);
@@ -38,16 +40,12 @@ export function Navbar() {
 
   const handleLinkClick = () => {
     setMenuOpen(false);
-    if (navLinksRef.current) {
-      navLinksRef.current.classList.remove("open");
-    }
+    if (navLinksRef.current) navLinksRef.current.classList.remove("open");
   };
 
   const toggleMenu = () => {
     setMenuOpen((v) => !v);
-    if (navLinksRef.current) {
-      navLinksRef.current.classList.toggle("open");
-    }
+    if (navLinksRef.current) navLinksRef.current.classList.toggle("open");
   };
 
   return (
@@ -65,7 +63,7 @@ export function Navbar() {
                 href={link.href}
                 className={activeSection === link.href.replace("#", "") ? "active" : ""}
                 onClick={handleLinkClick}
-                data-testid={`link-nav-${link.label.toLowerCase()}`}
+                data-testid={`link-nav-${link.href.replace("#", "")}`}
               >
                 {link.label}
               </a>
@@ -73,11 +71,27 @@ export function Navbar() {
           ))}
         </ul>
 
-        {navbar.ctaLabel && (
-          <a href="#contact" className="btn btn-primary navbar-cta">
-            {navbar.ctaLabel}
-          </a>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="lang-switcher">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                className={`lang-btn${lang === l.code ? " active" : ""}`}
+                onClick={() => setLang(l.code as Lang)}
+                data-testid={`button-lang-${l.code}`}
+                title={l.native}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+
+          {navbar.ctaLabel && (
+            <a href="#contact" className="btn btn-primary navbar-cta" data-testid="link-nav-cta">
+              {navbar.ctaLabel}
+            </a>
+          )}
+        </div>
 
         <button
           className="menu-btn"

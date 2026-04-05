@@ -1,27 +1,24 @@
 import { useState } from "react";
 import { useContent, ContactItem } from "@/context/ContentContext";
+import type { Lang } from "@/context/LanguageContext";
 
-export function ContactEditor() {
-  const { content, updateSection } = useContent();
-  const [form, setForm] = useState({ ...content.contact });
+export function ContactEditor({ lang }: { lang: Lang }) {
+  const { allContent, updateSection } = useContent();
+  const [form, setForm] = useState({ ...allContent[lang].contact });
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
-    updateSection("contact", form);
+    updateSection(lang, "contact", form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
 
   const updateItem = (id: string, field: keyof ContactItem, value: string) => {
-    setForm({
-      ...form,
-      contactItems: form.contactItems.map((item) => item.id === id ? { ...item, [field]: value } : item),
-    });
+    setForm({ ...form, contactItems: form.contactItems.map((item) => item.id === id ? { ...item, [field]: value } : item) });
   };
 
   const addItem = () => {
-    const newItem: ContactItem = { id: Date.now().toString(), label: "Label", value: "Value" };
-    setForm({ ...form, contactItems: [...form.contactItems, newItem] });
+    setForm({ ...form, contactItems: [...form.contactItems, { id: Date.now().toString(), label: "Label", value: "Value" }] });
   };
 
   const removeItem = (id: string) => {
@@ -32,17 +29,9 @@ export function ContactEditor() {
     <div className="admin-field" key={key}>
       <label>{label}</label>
       {multiline ? (
-        <textarea
-          className="admin-input admin-textarea"
-          value={(form as Record<string, string>)[key]}
-          onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        />
+        <textarea className="admin-input admin-textarea" value={(form as Record<string, string>)[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
       ) : (
-        <input
-          className="admin-input"
-          value={(form as Record<string, string>)[key]}
-          onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        />
+        <input className="admin-input" value={(form as Record<string, string>)[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
       )}
     </div>
   );
@@ -50,7 +39,6 @@ export function ContactEditor() {
   return (
     <div className="admin-panel">
       <h2>Contact Section</h2>
-
       <div className="admin-grid-2">
         {textField("badge", "Badge Text")}
         {textField("title", "Title")}
@@ -73,25 +61,12 @@ export function ContactEditor() {
           <h3 style={{ margin: 0 }}>Contact Items</h3>
           <button className="admin-save-btn" onClick={addItem} style={{ padding: "8px 16px" }}>+ Add Item</button>
         </div>
-
         {form.contactItems.map((item) => (
           <div key={item.id} className="admin-item-card">
             <div className="admin-item-card-header">
               <div style={{ display: "flex", gap: 10, flex: 1, flexWrap: "wrap" }}>
-                <input
-                  className="admin-input"
-                  style={{ flex: 1, minWidth: 120 }}
-                  value={item.label}
-                  placeholder="Label"
-                  onChange={(e) => updateItem(item.id, "label", e.target.value)}
-                />
-                <input
-                  className="admin-input"
-                  style={{ flex: 2, minWidth: 160 }}
-                  value={item.value}
-                  placeholder="Value"
-                  onChange={(e) => updateItem(item.id, "value", e.target.value)}
-                />
+                <input className="admin-input" style={{ flex: 1, minWidth: 120 }} value={item.label} placeholder="Label" onChange={(e) => updateItem(item.id, "label", e.target.value)} />
+                <input className="admin-input" style={{ flex: 2, minWidth: 160 }} value={item.value} placeholder="Value" onChange={(e) => updateItem(item.id, "value", e.target.value)} />
               </div>
               <div className="admin-item-actions">
                 <button className="admin-btn-danger" onClick={() => removeItem(item.id)}>Remove</button>

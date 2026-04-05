@@ -1,7 +1,7 @@
-import { useContent } from "@/context/ContentContext";
+import { useTranslatedContent } from "@/context/ContentContext";
 
 export function Footer() {
-  const { content } = useContent();
+  const content = useTranslatedContent();
   const { footer, visibility } = content;
 
   if (!visibility.footer) return null;
@@ -13,13 +13,7 @@ export function Footer() {
         {footer.socialLinks && footer.socialLinks.length > 0 && (
           <div className="footer-socials">
             {footer.socialLinks.map((link) => (
-              <a
-                key={link.id}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-link"
-              >
+              <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="footer-social-link">
                 {link.label}
               </a>
             ))}

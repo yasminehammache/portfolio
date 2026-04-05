@@ -6,8 +6,11 @@ import { Skills } from "@/components/sections/Skills";
 import { Projects } from "@/components/sections/Projects";
 import { Process } from "@/components/sections/Process";
 import { Contact } from "@/components/sections/Contact";
+import { useGeneralSettings } from "@/context/ContentContext";
 
 export function Home() {
+  useGeneralSettings();
+
   return (
     <div>
       <div className="bg-shape one"></div>

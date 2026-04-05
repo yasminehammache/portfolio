@@ -1,39 +1,30 @@
 import { useState } from "react";
 import { useContent, SkillCategory } from "@/context/ContentContext";
+import type { Lang } from "@/context/LanguageContext";
 
-export function SkillsEditor() {
-  const { content, updateSection } = useContent();
-  const [form, setForm] = useState({ ...content.skills });
+export function SkillsEditor({ lang }: { lang: Lang }) {
+  const { allContent, updateSection } = useContent();
+  const [form, setForm] = useState({ ...allContent[lang].skills });
   const [saved, setSaved] = useState(false);
   const [newSkillInputs, setNewSkillInputs] = useState<Record<string, string>>({});
 
   const handleSave = () => {
-    updateSection("skills", form);
+    updateSection(lang, "skills", form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
 
   const updateCategory = (id: string, field: keyof SkillCategory, value: string | string[]) => {
-    setForm({
-      ...form,
-      categories: form.categories.map((c) => c.id === id ? { ...c, [field]: value } : c),
-    });
+    setForm({ ...form, categories: form.categories.map((c) => c.id === id ? { ...c, [field]: value } : c) });
   };
 
   const addCategory = () => {
-    const newCat: SkillCategory = {
-      id: Date.now().toString(),
-      name: "New Category",
-      description: "Description here.",
-      skills: [],
-    };
+    const newCat: SkillCategory = { id: Date.now().toString(), name: "New Category", description: "Description here.", skills: [] };
     setForm({ ...form, categories: [...form.categories, newCat] });
   };
 
   const removeCategory = (id: string) => {
-    if (window.confirm("Remove this skill category?")) {
-      setForm({ ...form, categories: form.categories.filter((c) => c.id !== id) });
-    }
+    if (window.confirm("Remove this skill category?")) setForm({ ...form, categories: form.categories.filter((c) => c.id !== id) });
   };
 
   const addSkill = (catId: string) => {
@@ -68,20 +59,19 @@ export function SkillsEditor() {
   return (
     <div className="admin-panel">
       <h2>Skills Section</h2>
-
       <div className="admin-grid-2">
         <div className="admin-field">
           <label>Badge Text</label>
-          <input className="admin-input" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} />
+          <input className="admin-input" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
         </div>
         <div className="admin-field">
           <label>Title</label>
-          <input className="admin-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <input className="admin-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
         </div>
       </div>
       <div className="admin-field">
         <label>Subtitle</label>
-        <textarea className="admin-input admin-textarea" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
+        <textarea className="admin-input admin-textarea" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
       </div>
 
       <div style={{ marginTop: 20 }}>
@@ -89,7 +79,6 @@ export function SkillsEditor() {
           <h3 style={{ margin: 0 }}>Skill Categories</h3>
           <button className="admin-save-btn" onClick={addCategory} style={{ padding: "8px 16px" }}>+ Add Category</button>
         </div>
-
         {form.categories.map((cat, i) => (
           <div key={cat.id} className="admin-item-card">
             <div className="admin-item-card-header" style={{ marginBottom: 12 }}>
@@ -100,54 +89,28 @@ export function SkillsEditor() {
                 <button className="admin-btn-danger" onClick={() => removeCategory(cat.id)}>Remove</button>
               </div>
             </div>
-
             <div className="admin-grid-2">
               <div className="admin-field">
                 <label>Category Name</label>
-                <input className="admin-input" value={cat.name} onChange={(e) => updateCategory(cat.id, "name", e.target.value)} />
+                <input className="admin-input" value={cat.name} onChange={(e) => updateCategory(cat.id, "name", e.target.value)} dir={lang === "ar" ? "rtl" : "ltr"} />
               </div>
               <div className="admin-field">
                 <label>Description</label>
-                <input className="admin-input" value={cat.description} onChange={(e) => updateCategory(cat.id, "description", e.target.value)} />
+                <input className="admin-input" value={cat.description} onChange={(e) => updateCategory(cat.id, "description", e.target.value)} dir={lang === "ar" ? "rtl" : "ltr"} />
               </div>
             </div>
-
             <div className="admin-field">
               <label>Skills</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
                 {cat.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: 999,
-                      background: "rgba(139,92,246,0.15)",
-                      border: "1px solid rgba(139,92,246,0.2)",
-                      fontSize: "0.88rem",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                    }}
-                  >
+                  <span key={skill} style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(139,92,246,0.15)", border: "1px solid rgba(139,92,246,0.2)", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 6 }}>
                     {skill}
-                    <button
-                      onClick={() => removeSkill(cat.id, skill)}
-                      style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.9rem", padding: 0, lineHeight: 1 }}
-                    >
-                      ×
-                    </button>
+                    <button onClick={() => removeSkill(cat.id, skill)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.9rem", padding: 0, lineHeight: 1 }}>×</button>
                   </span>
                 ))}
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  className="admin-input"
-                  style={{ flex: 1 }}
-                  placeholder="Add skill..."
-                  value={newSkillInputs[cat.id] || ""}
-                  onChange={(e) => setNewSkillInputs({ ...newSkillInputs, [cat.id]: e.target.value })}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(cat.id); } }}
-                />
+                <input className="admin-input" style={{ flex: 1 }} placeholder="Add skill..." value={newSkillInputs[cat.id] || ""} onChange={(e) => setNewSkillInputs({ ...newSkillInputs, [cat.id]: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(cat.id); } }} />
                 <button className="admin-btn-secondary" onClick={() => addSkill(cat.id)}>Add</button>
               </div>
             </div>

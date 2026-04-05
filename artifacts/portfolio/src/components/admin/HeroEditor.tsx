@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useContent } from "@/context/ContentContext";
+import type { Lang } from "@/context/LanguageContext";
 
-export function HeroEditor() {
-  const { content, updateSection } = useContent();
-  const [form, setForm] = useState(content.hero);
+export function HeroEditor({ lang }: { lang: Lang }) {
+  const { allContent, updateSection } = useContent();
+  const [form, setForm] = useState(allContent[lang].hero);
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
-    updateSection("hero", form);
+    updateSection(lang, "hero", form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -20,12 +21,14 @@ export function HeroEditor() {
           className="admin-input admin-textarea"
           value={form[key] as string}
           onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+          dir={lang === "ar" ? "rtl" : "ltr"}
         />
       ) : (
         <input
           className="admin-input"
           value={form[key] as string}
           onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+          dir={lang === "ar" ? "rtl" : "ltr"}
         />
       )}
     </div>
@@ -34,7 +37,6 @@ export function HeroEditor() {
   return (
     <div className="admin-panel">
       <h2>Hero Section</h2>
-
       <h3>Badge & Headline</h3>
       <div className="admin-grid-2">
         {field("badge", "Badge Text")}

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { useContent } from "@/context/ContentContext";
+import { useTranslatedContent } from "@/context/ContentContext";
 
 export function Process() {
-  const { content } = useContent();
+  const content = useTranslatedContent();
   const { process, visibility } = content;
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -10,14 +10,9 @@ export function Process() {
     const el = sectionRef.current;
     if (!el) return;
     const reveals = el.querySelectorAll(".reveal");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.12 }
-    );
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
     reveals.forEach((r) => observer.observe(r));
     return () => observer.disconnect();
   }, []);
@@ -29,7 +24,6 @@ export function Process() {
       <div className="badge reveal">{process.badge}</div>
       <h2 className="section-title reveal">{process.title}</h2>
       <p className="section-subtitle reveal">{process.subtitle}</p>
-
       <div className="process-grid">
         {process.steps.map((step) => (
           <div key={step.id} className="process-card glass reveal">

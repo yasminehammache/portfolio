@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useContent } from "@/context/ContentContext";
+import type { Lang } from "@/context/LanguageContext";
 
-export function NavbarEditor() {
-  const { content, updateSection } = useContent();
-  const [form, setForm] = useState(content.navbar);
+export function NavbarEditor({ lang }: { lang: Lang }) {
+  const { allContent, updateSection } = useContent();
+  const [form, setForm] = useState(allContent[lang].navbar);
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
-    updateSection("navbar", form);
+    updateSection(lang, "navbar", form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -17,18 +18,12 @@ export function NavbarEditor() {
     setForm({ ...form, links: newLinks });
   };
 
-  const addLink = () => {
-    setForm({ ...form, links: [...form.links, { label: "New Link", href: "#" }] });
-  };
-
-  const removeLink = (index: number) => {
-    setForm({ ...form, links: form.links.filter((_, i) => i !== index) });
-  };
+  const addLink = () => setForm({ ...form, links: [...form.links, { label: "New Link", href: "#" }] });
+  const removeLink = (index: number) => setForm({ ...form, links: form.links.filter((_, i) => i !== index) });
 
   return (
     <div className="admin-panel">
       <h2>Navbar</h2>
-
       <div className="admin-grid-2">
         <div className="admin-field">
           <label>Logo Text</label>
@@ -40,7 +35,7 @@ export function NavbarEditor() {
         </div>
         <div className="admin-field">
           <label>CTA Button Label</label>
-          <input className="admin-input" value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })} />
+          <input className="admin-input" value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })} dir={lang === "ar" ? "rtl" : "ltr"} />
         </div>
       </div>
 
@@ -50,20 +45,8 @@ export function NavbarEditor() {
           <div key={i} className="admin-item-card">
             <div className="admin-item-card-header">
               <div style={{ display: "flex", gap: 10, flex: 1, flexWrap: "wrap" }}>
-                <input
-                  className="admin-input"
-                  style={{ flex: 1, minWidth: 120 }}
-                  value={link.label}
-                  placeholder="Label"
-                  onChange={(e) => updateLink(i, "label", e.target.value)}
-                />
-                <input
-                  className="admin-input"
-                  style={{ flex: 1, minWidth: 120 }}
-                  value={link.href}
-                  placeholder="#section"
-                  onChange={(e) => updateLink(i, "href", e.target.value)}
-                />
+                <input className="admin-input" style={{ flex: 1, minWidth: 120 }} value={link.label} placeholder="Label" onChange={(e) => updateLink(i, "label", e.target.value)} dir={lang === "ar" ? "rtl" : "ltr"} />
+                <input className="admin-input" style={{ flex: 1, minWidth: 120 }} value={link.href} placeholder="#section" onChange={(e) => updateLink(i, "href", e.target.value)} />
               </div>
               <div className="admin-item-actions">
                 <button className="admin-btn-danger" onClick={() => removeLink(i)}>Remove</button>
