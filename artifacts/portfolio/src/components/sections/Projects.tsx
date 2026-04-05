@@ -1,17 +1,45 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslatedContent } from "@/context/ContentContext";
 import type { Project } from "@/context/ContentContext";
+import { getVideoObjectUrl } from "@/utils/videoStore";
 
 function VideoModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const objUrlRef = useRef<string | null>(null);
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", handleKey);
     document.body.style.overflow = "hidden";
+
+    (async () => {
+      setLoading(true);
+      try {
+        if (project.videoStorageKey) {
+          const url = await getVideoObjectUrl(project.videoStorageKey);
+          if (url) {
+            objUrlRef.current = url;
+            setResolvedUrl(url);
+          } else {
+            setResolvedUrl(project.videoUrl || null);
+          }
+        } else {
+          setResolvedUrl(project.videoUrl || null);
+        }
+      } catch {
+        setResolvedUrl(project.videoUrl || null);
+      } finally {
+        setLoading(false);
+      }
+    })();
+
     return () => {
       document.removeEventListener("keydown", handleKey);
       document.body.style.overflow = "";
+      if (objUrlRef.current) URL.revokeObjectURL(objUrlRef.current);
     };
-  }, [onClose]);
+  }, [onClose, project]);
 
   return (
     <div className="video-modal-overlay" onClick={onClose}>
@@ -24,15 +52,26 @@ function VideoModal({ project, onClose }: { project: Project; onClose: () => voi
           <button className="video-modal-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="video-modal-player">
-          <video
-            src={project.videoUrl}
-            controls
-            autoPlay
-            playsInline
-            preload="metadata"
-            className="video-player"
-            poster={project.imageUrl || undefined}
-          />
+          {loading ? (
+            <div className="video-modal-loading">
+              <div className="video-loading-spinner" />
+              <span>Loading video…</span>
+            </div>
+          ) : resolvedUrl ? (
+            <video
+              src={resolvedUrl}
+              controls
+              autoPlay
+              playsInline
+              preload="auto"
+              className="video-player"
+              poster={project.imageUrl || undefined}
+            />
+          ) : (
+            <div className="video-modal-loading">
+              <span>Video not available.</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -82,7 +121,8 @@ export function Projects() {
 
   if (!visibility.projects) return null;
 
-  const hasVideo = (p: Project) => p.videoEnabled && p.videoUrl && p.videoUrl.trim() !== "";
+  const hasVideo = (p: Project) =>
+    p.videoEnabled && (p.videoStorageKey?.trim() || p.videoUrl?.trim());
 
   return (
     <>
@@ -94,10 +134,7 @@ export function Projects() {
           {projects.items.map((project) => (
             <article key={project.id} className="project-card glass tilt-card reveal">
               <div className="project-visual">
-                {project.imageUrl
-                  ? <img src={project.imageUrl} alt={project.title} />
-                  : null
-                }
+                {project.imageUrl ? <img src={project.imageUrl} alt={project.title} /> : null}
                 {hasVideo(project) && (
                   <button
                     className="project-play-btn"
@@ -115,15 +152,15 @@ export function Projects() {
               </div>
               <div className="project-actions">
                 {hasVideo(project) && (
-                  <button
-                    className="btn btn-primary"
-                    onClick={() => setActiveVideo(project)}
-                  >
+                  <button className="btn btn-primary" onClick={() => setActiveVideo(project)}>
                     <span style={{ marginRight: 6 }}>▶</span> Watch Demo
                   </button>
                 )}
                 {project.liveUrl && project.liveUrl !== "#" && (
-                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={`btn ${hasVideo(project) ? "btn-outline" : "btn-primary"}`}>Live Demo</a>
+                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"
+                    className={`btn ${hasVideo(project) ? "btn-outline" : "btn-primary"}`}>
+                    Live Demo
+                  </a>
                 )}
                 {project.githubUrl && project.githubUrl !== "#" && (
                   <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">GitHub</a>

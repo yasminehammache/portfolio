@@ -8,6 +8,7 @@ export interface Project {
   tags: string[];
   imageUrl: string;
   videoUrl: string;
+  videoStorageKey: string;
   videoEnabled: boolean;
   liveUrl: string;
   githubUrl: string;
@@ -137,9 +138,9 @@ export interface PortfolioContent {
 export type MultiLangContent = Record<Lang, PortfolioContent>;
 
 const BASE_PROJECTS: Project[] = [
-  { id: "1", title: "Travel Platform", description: "A smart travel website concept helping users discover destinations, book stays, and explore activities based on budget and preferences.", tags: ["HTML", "CSS", "JavaScript"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
-  { id: "2", title: "Dentist Website", description: "A clean and multilingual medical website with appointment flow, service sections, and a modern admin-friendly structure.", tags: ["UI Design", "Responsive", "Booking"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
-  { id: "3", title: "Organic Marketplace", description: "A marketplace concept for local organic products with modern branding, product cards, and a simple user-friendly browsing experience.", tags: ["Branding", "E-commerce", "UX"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: false },
+  { id: "1", title: "Travel Platform", description: "A smart travel website concept helping users discover destinations, book stays, and explore activities based on budget and preferences.", tags: ["HTML", "CSS", "JavaScript"], imageUrl: "", videoUrl: "", videoStorageKey: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
+  { id: "2", title: "Dentist Website", description: "A clean and multilingual medical website with appointment flow, service sections, and a modern admin-friendly structure.", tags: ["UI Design", "Responsive", "Booking"], imageUrl: "", videoUrl: "", videoStorageKey: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
+  { id: "3", title: "Organic Marketplace", description: "A marketplace concept for local organic products with modern branding, product cards, and a simple user-friendly browsing experience.", tags: ["Branding", "E-commerce", "UX"], imageUrl: "", videoUrl: "", videoStorageKey: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: false },
 ];
 
 const BASE_SKILLS: SkillCategory[] = [
@@ -372,6 +373,7 @@ const ContentContext = createContext<ContentContextType | null>(null);
 function migrateProjects(items: Project[]): Project[] {
   return items.map((p) => ({
     videoUrl: "",
+    videoStorageKey: "",
     videoEnabled: false,
     ...p,
   }));

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useContent, Project } from "@/context/ContentContext";
 import type { Lang } from "@/context/LanguageContext";
+import { saveVideo, getVideoObjectUrl, deleteVideo } from "@/utils/videoStore";
 
 const EMPTY_PROJECT: Project = {
   id: "",
@@ -9,6 +10,7 @@ const EMPTY_PROJECT: Project = {
   tags: [],
   imageUrl: "",
   videoUrl: "",
+  videoStorageKey: "",
   videoEnabled: false,
   liveUrl: "",
   githubUrl: "",
@@ -30,38 +32,122 @@ function ProjectModal({
 }) {
   const [form, setForm] = useState({ ...project });
   const [tagsInput, setTagsInput] = useState(project.tags.join(", "));
-  const [videoError, setVideoError] = useState("");
-  const [showPreview, setShowPreview] = useState(false);
 
-  const handleVideoUrl = (url: string) => {
-    setVideoError("");
-    setShowPreview(false);
-    setForm({ ...form, videoUrl: url });
-  };
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
+  const [existingPreviewUrl, setExistingPreviewUrl] = useState<string | null>(null);
+  const [pendingRemove, setPendingRemove] = useState(false);
+  const [fileError, setFileError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const validateAndPreview = () => {
-    const url = form.videoUrl.trim();
-    if (!url) { setVideoError("Please enter a video URL first."); return; }
-    if (!url.toLowerCase().endsWith(".mp4") && !url.includes(".mp4?")) {
-      setVideoError("Only .mp4 URLs are supported.");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const existingObjUrl = useRef<string | null>(null);
+  const uploadObjUrl = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (project.videoStorageKey && !pendingRemove) {
+      getVideoObjectUrl(project.videoStorageKey)
+        .then((url) => {
+          if (url) {
+            existingObjUrl.current = url;
+            setExistingPreviewUrl(url);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      if (existingObjUrl.current) URL.revokeObjectURL(existingObjUrl.current);
+      if (uploadObjUrl.current) URL.revokeObjectURL(uploadObjUrl.current);
+    };
+  }, []);
+
+  const processFile = (file: File) => {
+    setFileError("");
+    if (file.type !== "video/mp4" && !file.name.toLowerCase().endsWith(".mp4")) {
+      setFileError("Only .mp4 files are supported.");
       return;
     }
-    setShowPreview(true);
-    setVideoError("");
+    if (file.size > 200 * 1024 * 1024) {
+      setFileError("File is too large. Maximum size is 200 MB.");
+      return;
+    }
+    if (uploadObjUrl.current) URL.revokeObjectURL(uploadObjUrl.current);
+    const url = URL.createObjectURL(file);
+    uploadObjUrl.current = url;
+    setUploadedFile(file);
+    setUploadPreviewUrl(url);
+    setPendingRemove(false);
+    setForm((f) => ({ ...f, videoEnabled: true }));
   };
 
-  const handleSave = () => {
-    onSave({
-      ...form,
-      id: form.id || Date.now().toString(),
-      tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
-      videoUrl: form.videoUrl.trim(),
-    });
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processFile(file);
+    e.target.value = "";
   };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) processFile(file);
+  };
+
+  const handleRemove = () => {
+    setUploadedFile(null);
+    if (uploadObjUrl.current) { URL.revokeObjectURL(uploadObjUrl.current); uploadObjUrl.current = null; }
+    setUploadPreviewUrl(null);
+    setExistingPreviewUrl(null);
+    if (existingObjUrl.current) { URL.revokeObjectURL(existingObjUrl.current); existingObjUrl.current = null; }
+    setPendingRemove(true);
+    setForm((f) => ({ ...f, videoEnabled: false, videoUrl: "" }));
+    setFileError("");
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      let newStorageKey = form.videoStorageKey;
+      let newVideoUrl = form.videoUrl.trim();
+
+      if (uploadedFile) {
+        const projectId = form.id || Date.now().toString();
+        const key = `video_${projectId}_${Date.now()}`;
+        if (form.videoStorageKey) await deleteVideo(form.videoStorageKey).catch(() => {});
+        await saveVideo(key, uploadedFile);
+        newStorageKey = key;
+        newVideoUrl = "";
+      } else if (pendingRemove) {
+        if (form.videoStorageKey) await deleteVideo(form.videoStorageKey).catch(() => {});
+        newStorageKey = "";
+      }
+
+      onSave({
+        ...form,
+        id: form.id || Date.now().toString(),
+        tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+        videoStorageKey: newStorageKey,
+        videoUrl: newVideoUrl,
+        videoEnabled: uploadedFile
+          ? true
+          : pendingRemove
+          ? false
+          : form.videoEnabled,
+      });
+    } catch (err) {
+      setFileError("Failed to save video. Please try again.");
+      setSaving(false);
+    }
+  };
+
+  const hasCurrentVideo = !pendingRemove && (uploadedFile || existingPreviewUrl || (form.videoStorageKey && !uploadedFile));
+  const previewSrc = uploadPreviewUrl || existingPreviewUrl;
+  const fileSizeMB = uploadedFile ? (uploadedFile.size / (1024 * 1024)).toFixed(1) : null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" style={{ width: "min(100%, 640px)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card" style={{ width: "min(100%, 660px)" }} onClick={(e) => e.stopPropagation()}>
         <h3>{isNew ? "Add Project" : "Edit Project"}</h3>
 
         <div className="admin-field">
@@ -82,67 +168,113 @@ function ProjectModal({
         </div>
 
         <div className="admin-video-section">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <label style={{ fontWeight: 600, color: "var(--text)", fontSize: "0.95rem" }}>🎬 Demo Video (MP4)</label>
-            <div className="admin-toggle" style={{ padding: 0, border: "none", marginBottom: 0 }}>
-              <input
-                type="checkbox"
-                id="videoEnabled"
-                checked={form.videoEnabled}
-                onChange={(e) => setForm({ ...form, videoEnabled: e.target.checked })}
-              />
-              <label htmlFor="videoEnabled" style={{ fontSize: "0.88rem", color: "var(--muted)" }}>Enable video button on card</label>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-            <input
-              className="admin-input"
-              style={{ flex: 1 }}
-              value={form.videoUrl}
-              onChange={(e) => handleVideoUrl(e.target.value)}
-              placeholder="https://example.com/demo.mp4"
-            />
-            <button
-              className="admin-btn-secondary"
-              style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "10px 14px" }}
-              onClick={validateAndPreview}
-              type="button"
-            >
-              Preview
-            </button>
-            {form.videoUrl && (
-              <button
-                className="admin-btn-danger"
-                style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "10px 14px" }}
-                onClick={() => { setForm({ ...form, videoUrl: "", videoEnabled: false }); setShowPreview(false); }}
-                type="button"
-              >
-                Remove
-              </button>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+            <label style={{ fontWeight: 700, color: "var(--text)", fontSize: "1rem" }}>🎬 Demo Video (MP4)</label>
+            {hasCurrentVideo && (
+              <div className="admin-toggle" style={{ padding: 0, border: "none", marginBottom: 0 }}>
+                <input
+                  type="checkbox"
+                  id="videoEnabled"
+                  checked={form.videoEnabled}
+                  onChange={(e) => setForm({ ...form, videoEnabled: e.target.checked })}
+                />
+                <label htmlFor="videoEnabled" style={{ fontSize: "0.88rem", color: "var(--muted)" }}>Show "Watch Demo" button</label>
+              </div>
             )}
           </div>
 
-          {videoError && (
-            <p style={{ color: "#ef4444", fontSize: "0.85rem", marginTop: 6 }}>⚠ {videoError}</p>
-          )}
-
-          {showPreview && form.videoUrl && (
-            <div style={{ marginTop: 12, borderRadius: 14, overflow: "hidden", border: "1px solid rgba(92,181,244,0.2)" }}>
-              <video
-                src={form.videoUrl}
-                controls
-                playsInline
-                preload="metadata"
-                style={{ width: "100%", maxHeight: 240, display: "block", borderRadius: 14, background: "#000" }}
-                onError={() => { setVideoError("Could not load this video URL. Please check the link."); setShowPreview(false); }}
-              />
+          {!hasCurrentVideo ? (
+            <div
+              className={`video-upload-zone${isDragging ? " dragging" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <div className="video-upload-icon">🎬</div>
+              <p className="video-upload-title">Upload MP4 file</p>
+              <p className="video-upload-hint">Drag & drop or click to browse · Max 200 MB</p>
+              <button className="admin-save-btn" style={{ marginTop: 10, padding: "8px 20px" }} type="button">
+                Choose File
+              </button>
+            </div>
+          ) : (
+            <div className="video-preview-box">
+              {previewSrc ? (
+                <video
+                  src={previewSrc}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="video-preview-player"
+                />
+              ) : (
+                <div className="video-preview-loading">
+                  <span>Loading preview…</span>
+                </div>
+              )}
+              <div className="video-preview-meta">
+                {uploadedFile ? (
+                  <>
+                    <span className="video-badge-new">New Upload</span>
+                    <span style={{ color: "var(--muted)", fontSize: "0.84rem" }}>{uploadedFile.name} · {fileSizeMB} MB</span>
+                  </>
+                ) : (
+                  <span style={{ color: "var(--muted)", fontSize: "0.84rem" }}>Uploaded video</span>
+                )}
+                <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
+                  <button
+                    className="admin-btn-secondary"
+                    style={{ fontSize: "0.84rem", padding: "6px 12px" }}
+                    onClick={() => fileInputRef.current?.click()}
+                    type="button"
+                  >
+                    Replace
+                  </button>
+                  <button
+                    className="admin-btn-danger"
+                    style={{ fontSize: "0.84rem", padding: "6px 12px" }}
+                    onClick={handleRemove}
+                    type="button"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
-          <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginTop: 8 }}>
-            Paste a direct .mp4 URL. When enabled, a "Watch Demo" button will appear on the project card.
-          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/mp4"
+            style={{ display: "none" }}
+            onChange={handleFileInput}
+          />
+
+          {fileError && (
+            <p style={{ color: "#ef4444", fontSize: "0.85rem", marginTop: 8 }}>⚠ {fileError}</p>
+          )}
+
+          <div className="video-url-fallback">
+            <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>Or use a video URL instead (for externally hosted MP4s)</span>
+            <input
+              className="admin-input"
+              style={{ marginTop: 6 }}
+              value={form.videoUrl}
+              onChange={(e) => {
+                setForm({ ...form, videoUrl: e.target.value });
+                if (e.target.value) {
+                  setUploadedFile(null);
+                  if (uploadObjUrl.current) { URL.revokeObjectURL(uploadObjUrl.current); uploadObjUrl.current = null; }
+                  setUploadPreviewUrl(null);
+                  setPendingRemove(false);
+                }
+              }}
+              placeholder="https://example.com/demo.mp4"
+              disabled={!!uploadedFile}
+            />
+          </div>
         </div>
 
         <div className="admin-grid-2" style={{ marginTop: 4 }}>
@@ -162,8 +294,10 @@ function ProjectModal({
         </div>
 
         <div className="modal-actions">
-          <button className="admin-btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="admin-save-btn" onClick={handleSave}>Save Project</button>
+          <button className="admin-btn-secondary" onClick={onClose} disabled={saving}>Cancel</button>
+          <button className="admin-save-btn" onClick={handleSave} disabled={saving}>
+            {saving ? "Saving…" : "Save Project"}
+          </button>
         </div>
       </div>
     </div>
@@ -246,7 +380,7 @@ export function ProjectsEditor({ lang }: { lang: Lang }) {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, marginBottom: 4 }}>
                     {project.title || "Untitled"}
-                    {project.videoEnabled && project.videoUrl && (
+                    {project.videoEnabled && (project.videoStorageKey || project.videoUrl) && (
                       <span style={{ marginLeft: 8, fontSize: "0.78rem", padding: "2px 8px", borderRadius: 999, background: "rgba(48,109,202,0.2)", border: "1px solid rgba(92,181,244,0.3)", color: "var(--primary-light)" }}>🎬 Video</span>
                     )}
                   </div>
