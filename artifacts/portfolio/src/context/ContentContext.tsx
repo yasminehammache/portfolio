@@ -7,6 +7,8 @@ export interface Project {
   description: string;
   tags: string[];
   imageUrl: string;
+  videoUrl: string;
+  videoEnabled: boolean;
   liveUrl: string;
   githubUrl: string;
   featured: boolean;
@@ -135,9 +137,9 @@ export interface PortfolioContent {
 export type MultiLangContent = Record<Lang, PortfolioContent>;
 
 const BASE_PROJECTS: Project[] = [
-  { id: "1", title: "Travel Platform", description: "A smart travel website concept helping users discover destinations, book stays, and explore activities based on budget and preferences.", tags: ["HTML", "CSS", "JavaScript"], imageUrl: "", liveUrl: "#", githubUrl: "#", featured: true },
-  { id: "2", title: "Dentist Website", description: "A clean and multilingual medical website with appointment flow, service sections, and a modern admin-friendly structure.", tags: ["UI Design", "Responsive", "Booking"], imageUrl: "", liveUrl: "#", githubUrl: "#", featured: true },
-  { id: "3", title: "Organic Marketplace", description: "A marketplace concept for local organic products with modern branding, product cards, and a simple user-friendly browsing experience.", tags: ["Branding", "E-commerce", "UX"], imageUrl: "", liveUrl: "#", githubUrl: "#", featured: false },
+  { id: "1", title: "Travel Platform", description: "A smart travel website concept helping users discover destinations, book stays, and explore activities based on budget and preferences.", tags: ["HTML", "CSS", "JavaScript"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
+  { id: "2", title: "Dentist Website", description: "A clean and multilingual medical website with appointment flow, service sections, and a modern admin-friendly structure.", tags: ["UI Design", "Responsive", "Booking"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: true },
+  { id: "3", title: "Organic Marketplace", description: "A marketplace concept for local organic products with modern branding, product cards, and a simple user-friendly browsing experience.", tags: ["Branding", "E-commerce", "UX"], imageUrl: "", videoUrl: "", videoEnabled: false, liveUrl: "#", githubUrl: "#", featured: false },
 ];
 
 const BASE_SKILLS: SkillCategory[] = [
@@ -367,19 +369,32 @@ interface ContentContextType {
 
 const ContentContext = createContext<ContentContextType | null>(null);
 
+function migrateProjects(items: Project[]): Project[] {
+  return items.map((p) => ({
+    videoUrl: "",
+    videoEnabled: false,
+    ...p,
+  }));
+}
+
 function mergeContent(stored: Partial<MultiLangContent>): MultiLangContent {
-  const merge = (lang: Lang, def: PortfolioContent, src: Partial<PortfolioContent> = {}): PortfolioContent => ({
-    general: { ...def.general, ...(src.general || {}) },
-    navbar: { ...def.navbar, ...(src.navbar || {}) },
-    hero: { ...def.hero, ...(src.hero || {}) },
-    about: { ...def.about, ...(src.about || {}) },
-    projects: { ...def.projects, ...(src.projects || {}) },
-    skills: { ...def.skills, ...(src.skills || {}) },
-    process: { ...def.process, ...(src.process || {}) },
-    contact: { ...def.contact, ...(src.contact || {}) },
-    footer: { ...def.footer, ...(src.footer || {}) },
-    visibility: { ...def.visibility, ...(src.visibility || {}) },
-  });
+  const merge = (lang: Lang, def: PortfolioContent, src: Partial<PortfolioContent> = {}): PortfolioContent => {
+    const srcProjects = src.projects || {};
+    const mergedProjects = { ...def.projects, ...srcProjects };
+    if (srcProjects.items) mergedProjects.items = migrateProjects(srcProjects.items);
+    return {
+      general: { ...def.general, ...(src.general || {}) },
+      navbar: { ...def.navbar, ...(src.navbar || {}) },
+      hero: { ...def.hero, ...(src.hero || {}) },
+      about: { ...def.about, ...(src.about || {}) },
+      projects: mergedProjects,
+      skills: { ...def.skills, ...(src.skills || {}) },
+      process: { ...def.process, ...(src.process || {}) },
+      contact: { ...def.contact, ...(src.contact || {}) },
+      footer: { ...def.footer, ...(src.footer || {}) },
+      visibility: { ...def.visibility, ...(src.visibility || {}) },
+    };
+  };
   return {
     en: merge("en", DEFAULT_CONTENT_EN, stored.en),
     fr: merge("fr", DEFAULT_CONTENT_FR, stored.fr),

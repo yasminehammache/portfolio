@@ -1,0 +1,170 @@
+# Add MP4 Video Support for Projects in Admin Panel
+
+## Goal
+Edit my existing website so the **admin can add an MP4 video for each project** and use it to showcase the project on the frontend.
+
+The video will be used to expose/present the project in a more professional way inside the portfolio.
+
+---
+
+## Main Requirement
+Do **not** redesign the whole website.
+
+Keep the current:
+- layout
+- style
+- sections
+- responsiveness
+- animations
+- overall design identity
+
+Only add the necessary functionality so the admin can manage **project demo videos**.
+
+---
+
+## Feature to Add
+For each project in the admin panel, add support for:
+
+- uploading an **MP4 video**
+- or pasting a **video URL**
+- saving the video with the project data
+- showing the video on the frontend project card or project details section
+
+---
+
+## Admin Panel Requirements
+
+### 1. Add Video Field to Each Project
+Inside the project form in the admin dashboard, add fields for:
+
+- project video upload
+- or MP4 video URL
+- optional video poster/thumbnail image
+- optional "Enable Video Preview" toggle
+
+Example project fields:
+- project title
+- project description
+- project tags
+- live demo link
+- GitHub link
+- image thumbnail
+- **MP4 project video**
+- featured status
+
+---
+
+## 2. Admin Actions
+The admin must be able to:
+
+- add a video to a project
+- replace the current video
+- remove the current video
+- preview the video inside admin before saving
+- save the project with video data
+- edit existing project video later
+
+---
+
+## 3. Accepted Format
+Support:
+- `.mp4` files only for now
+
+Optional:
+- validate max file size
+- reject unsupported formats
+- show clear error message if invalid
+
+---
+
+## 4. Video Source Options
+Support one or both of these approaches:
+
+### Option A: Direct Upload
+Admin uploads MP4 file from device
+
+### Option B: Video URL
+Admin pastes an MP4 file URL
+
+If possible, support both.
+
+If upload is harder in the current setup, start with MP4 URL support first.
+
+---
+
+## Frontend Requirements
+
+## 1. Show Project Video in Portfolio
+When a project has a video, display it nicely in the frontend.
+
+Possible behaviors:
+- show video instead of static image
+- or show image thumbnail with a “Watch Demo” button
+- or open the video in modal/popup
+- or show muted autoplay preview on hover/click
+
+Choose the cleanest option that fits the current website style.
+
+---
+
+## 2. Keep the Portfolio Professional
+The video display should feel:
+- modern
+- elegant
+- fast
+- user-friendly
+- consistent with the existing design
+
+Do not make the page heavy or messy.
+
+---
+
+## 3. Recommended Video Display Behavior
+Preferred behavior:
+
+### On project card
+- show project thumbnail/poster
+- add a **Watch Demo** button or play icon
+
+### On click
+- open MP4 in:
+  - modal popup
+  - lightbox
+  - or dedicated project detail area
+
+Alternative:
+- allow inline video player if it fits well
+
+---
+
+## 4. Video Player Settings
+Use clean video settings such as:
+- controls enabled
+- preload metadata or none
+- muted autoplay only if used for preview
+- `playsinline`
+- responsive sizing
+- rounded corners if matching design
+
+Example frontend behavior:
+- if project has video, show it
+- if not, fallback to image
+
+---
+
+## Technical Requirements
+
+### Data Structure
+Update project data structure to include fields like:
+
+```json
+{
+  "id": 1,
+  "title": "Travel Platform",
+  "description": "Smart travel website",
+  "image": "/images/travel.jpg",
+  "video": "/videos/travel-demo.mp4",
+  "videoPoster": "/images/travel-poster.jpg",
+  "github": "#",
+  "demo": "#"
+}
