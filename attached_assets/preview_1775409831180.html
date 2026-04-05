@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Portfolio | Yasmine Hammache</title>
+  <meta
+    name="description"
+    content="Modern 3D portfolio for a full-stack developer with creative UI, smooth animations, and responsive design."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #11172b;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #b6c2d9;
+      --primary: #8b5cf6;
+      --secondary: #22d3ee;
+      --accent: #f59e0b;
+      --success: #34d399;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius: 24px;
+      --blur: blur(18px);
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(139, 92, 246, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(34, 211, 238, 0.15), transparent 28%),
+        radial-gradient(circle at bottom center, rgba(245, 158, 11, 0.1), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: min(92%, var(--max-width));
+      margin: 0 auto;
+    }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+    }
+
+    .section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      margin-bottom: 14px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .section-subtitle {
+      max-width: 700px;
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 42px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .badge::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.65);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px;
+      border-radius: 16px;
+      font-weight: 600;
+      transition: 0.25s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 14px 30px rgba(34, 211, 238, 0.18);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 35px rgba(34, 211, 238, 0.24);
+    }
+
+    .btn-outline {
+      border-color: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.08);
+      transform: translateY(-2px);
+    }
+
+    /* NAVBAR */
+    .navbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding-top: 18px;
+    }
+
+    .navbar {
+      width: min(94%, 1200px);
+      margin: 0 auto;
+      padding: 14px 18px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 12px 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-weight: 500;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+    }
+
+    .menu-btn {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: calc(100vh - 100px);
+      display: grid;
+      align-items: center;
+      padding-top: 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2.8rem, 6vw, 5.3rem);
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+      margin-bottom: 20px;
+      font-weight: 800;
+    }
+
+    .hero-text h1 span {
+      background: linear-gradient(135deg, var(--secondary), var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-text p {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.06rem;
+      margin-bottom: 28px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .stat {
+      padding: 16px 18px;
+      border-radius: 18px;
+      min-width: 150px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* 3D SCENE */
+    .scene-wrap {
+      perspective: 1200px;
+    }
+
+    .scene {
+      position: relative;
+      height: 580px;
+      border-radius: 32px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(6px);
+      opacity: 0.8;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 140px;
+      height: 140px;
+      top: 50px;
+      left: 40px;
+      background: radial-gradient(circle, rgba(34,211,238,0.9), rgba(34,211,238,0.15));
+    }
+
+    .orb-2 {
+      width: 190px;
+      height: 190px;
+      bottom: 60px;
+      right: 30px;
+      background: radial-gradient(circle, rgba(139,92,246,0.9), rgba(139,92,246,0.12));
+      animation-delay: 1s;
+    }
+
+    .orb-3 {
+      width: 120px;
+      height: 120px;
+      top: 220px;
+      right: 120px;
+      background: radial-gradient(circle, rgba(245,158,11,0.7), rgba(245,158,11,0.1));
+      animation-delay: 2s;
+    }
+
+    .floating-card {
+      position: absolute;
+      border-radius: 24px;
+      padding: 18px;
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+
+    .main-laptop {
+      width: min(88%, 420px);
+      aspect-ratio: 1.05 / 0.82;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotateX(14deg) rotateY(-12deg);
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+      padding: 14px;
+      box-shadow:
+        0 25px 70px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)),
+        #0f172a;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+
+    .screen-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .code-line {
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(34,211,238,0.85), rgba(139,92,246,0.55));
+      opacity: 0.86;
+    }
+
+    .code-line:nth-child(2) { width: 82%; }
+    .code-line:nth-child(3) { width: 68%; }
+    .code-line:nth-child(4) { width: 90%; }
+    .code-line:nth-child(5) { width: 55%; }
+    .code-line:nth-child(6) { width: 75%; }
+
+    .floating-mini {
+      width: 180px;
+      min-height: 112px;
+    }
+
+    .mini-top-left {
+      top: 72px;
+      left: 10px;
+      transform: translateZ(40px) rotate(-8deg);
+    }
+
+    .mini-bottom-left {
+      bottom: 70px;
+      left: 30px;
+      transform: translateZ(60px) rotate(8deg);
+    }
+
+    .mini-right {
+      top: 120px;
+      right: 10px;
+      transform: translateZ(60px) rotate(10deg);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+
+    .mini-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-text {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .about-card,
+    .skill-card,
+    .project-card,
+    .process-card,
+    .contact-card {
+      padding: 28px;
+      border-radius: 24px;
+    }
+
+    .about-card h3,
+    .skill-card h3,
+    .project-card h3,
+    .process-card h3,
+    .contact-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .about-card p,
+    .skill-card p,
+    .project-card p,
+    .process-card p,
+    .contact-card p {
+      color: var(--muted);
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .project-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-height: 340px;
+    }
+
+    .project-visual {
+      height: 180px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(34,211,238,0.25), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(139,92,246,0.3), transparent 35%),
+        linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-visual::before,
+    .project-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(10px);
+    }
+
+    .project-visual::before {
+      width: 100px;
+      height: 100px;
+      background: rgba(34,211,238,0.35);
+      top: 20px;
+      left: 20px;
+    }
+
+    .project-visual::after {
+      width: 140px;
+      height: 140px;
+      background: rgba(139,92,246,0.28);
+      bottom: -20px;
+      right: -10px;
+    }
+
+    .project-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 16px;
+    }
+
+    .project-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* PROCESS */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .process-number {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* CONTACT */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .contact-list {
+      list-style: none;
+      margin-top: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .contact-list li {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: var(--muted);
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: white;
+      border-radius: 16px;
+      padding: 16px;
+      font: inherit;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(34,211,238,0.55);
+      box-shadow: 0 0 0 4px rgba(34,211,238,0.1);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 30px 0 50px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* FLOATING BACKGROUND SHAPES */
+    .bg-shape {
+      position: fixed;
+      inset: auto;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      opacity: 0.18;
+      animation: drift 14s ease-in-out infinite;
+    }
+
+    .bg-shape.one {
+      width: 240px;
+      height: 240px;
+      top: 10%;
+      left: -70px;
+      background: var(--secondary);
+    }
+
+    .bg-shape.two {
+      width: 260px;
+      height: 260px;
+      top: 48%;
+      right: -90px;
+      background: var(--primary);
+      animation-delay: 2s;
+    }
+
+    .bg-shape.three {
+      width: 180px;
+      height: 180px;
+      bottom: 8%;
+      left: 18%;
+      background: var(--accent);
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-18px) translateX(12px); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .about-grid,
+      .contact-grid,
+      .skills-grid,
+      .projects-grid,
+      .process-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .scene {
+        height: 500px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .menu-btn {
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 3%;
+        right: 3%;
+        padding: 18px;
+        border-radius: 22px;
+        flex-direction: column;
+        align-items: flex-start;
+        display: none;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .hero-grid,
+      .about-grid,
+      .contact-grid,
+      .skills-grid,
+      .projects-grid,
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 70px;
+      }
+
+      .scene {
+        height: 430px;
+      }
+
+      .floating-mini {
+        width: 150px;
+        min-height: 100px;
+      }
+
+      .main-laptop {
+        width: 85%;
+      }
+
+      .hero-text h1 {
+        font-size: clamp(2.5rem, 12vw, 4rem);
+      }
+
+      .section {
+        padding: 80px 0;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .navbar {
+        padding: 12px 14px;
+      }
+
+      .logo span:last-child {
+        display: none;
+      }
+
+      .hero-stats {
+        gap: 12px;
+      }
+
+      .stat {
+        min-width: 100%;
+      }
+
+      .project-actions,
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .scene {
+        height: 380px;
+      }
+
+      .mini-right {
+        top: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <div class="navbar-wrap">
+    <nav class="navbar glass">
+      <a href="#home" class="logo">
+        <span class="logo-mark">Y</span>
+        <span>Yasmine.dev</span>
+      </a>
+
+      <ul class="nav-links glass" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    </nav>
+  </div>
+
+  <main>
+    <section class="hero container" id="home">
+      <div class="hero-grid">
+        <div class="hero-text reveal">
+          <div class="badge">Available for freelance projects</div>
+          <h1>
+            Building <span>creative digital experiences</span> with modern 3D style
+          </h1>
+          <p>
+            I’m Yasmine, a full-stack developer focused on elegant interfaces,
+            user-friendly experiences, and high-impact websites that look modern,
+            feel smooth, and help brands stand out.
+          </p>
+
+          <div class="btn-group">
+            <a href="#projects" class="btn btn-primary">View Projects</a>
+            <a href="#contact" class="btn btn-outline">Contact Me</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat glass">
+              <strong>10+</strong>
+              <span>Modern website concepts</span>
+            </div>
+            <div class="stat glass">
+              <strong>3D UI</strong>
+              <span>Interactive user-first design</span>
+            </div>
+            <div class="stat glass">
+              <strong>100%</strong>
+              <span>Responsive experience</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-wrap reveal">
+          <div class="scene glass" id="heroScene">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+
+            <div class="floating-card main-laptop">
+              <div class="screen">
+                <div class="screen-top">
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+                <div class="screen-body">
+                  <div class="code-line" style="width: 92%;"></div>
+                  <div class="code-line"></div>
+                  <div class="code-line"></div>
+                  <div class="code-line"></div>
+                  <div class="code-line"></div>
+                  <div class="code-line"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="floating-card floating-mini mini-top-left glass">
+              <div class="tag">UI / UX</div>
+              <div class="mini-title">Clean Interface</div>
+              <div class="mini-text">Elegant layouts with smooth interactions.</div>
+            </div>
+
+            <div class="floating-card floating-mini mini-bottom-left glass">
+              <div class="tag">Frontend</div>
+              <div class="mini-title">Responsive Code</div>
+              <div class="mini-text">Fast, mobile-friendly, and modern websites.</div>
+            </div>
+
+            <div class="floating-card floating-mini mini-right glass">
+              <div class="tag">Creative Dev</div>
+              <div class="mini-title">3D Portfolio Style</div>
+              <div class="mini-text">Subtle motion, depth, glow, and premium feel.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="about">
+      <div class="badge reveal">About Me</div>
+      <h2 class="section-title reveal">Modern design with real usability</h2>
+      <p class="section-subtitle reveal">
+        A portfolio should feel impressive without becoming confusing. This concept keeps the 3D look creative,
+        while staying readable, smooth, and easy to navigate.
+      </p>
+
+      <div class="about-grid">
+        <div class="about-card glass reveal">
+          <h3>Who I am</h3>
+          <p>
+            I create websites and web apps with a strong focus on modern UI,
+            visual identity, and clean development. I enjoy transforming ideas
+            into polished digital products that feel professional and engaging.
+          </p>
+        </div>
+
+        <div class="about-card glass reveal">
+          <h3>What I do</h3>
+          <p>
+            I design landing pages, business websites, portfolio sites, and custom
+            web interfaces with responsive layouts, soft animations, and a premium visual style.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="projects">
+      <div class="badge reveal">Featured Projects</div>
+      <h2 class="section-title reveal">Selected work</h2>
+      <p class="section-subtitle reveal">
+        Example project cards with a 3D hover effect. Replace these with your real work, screenshots, and links.
+      </p>
+
+      <div class="projects-grid">
+        <article class="project-card glass tilt-card reveal">
+          <div class="project-visual"></div>
+          <h3>Travel Platform</h3>
+          <p>
+            A smart travel website concept helping users discover destinations,
+            book stays, and explore activities based on budget and preferences.
+          </p>
+          <div class="project-tags">
+            <span class="chip">HTML</span>
+            <span class="chip">CSS</span>
+            <span class="chip">JavaScript</span>
+          </div>
+          <div class="project-actions">
+            <a href="#" class="btn btn-primary">Live Demo</a>
+            <a href="#" class="btn btn-outline">GitHub</a>
+          </div>
+        </article>
+
+        <article class="project-card glass tilt-card reveal">
+          <div class="project-visual"></div>
+          <h3>Dentist Website</h3>
+          <p>
+            A clean and multilingual medical website with appointment flow,
+            service sections, and a modern admin-friendly structure.
+          </p>
+          <div class="project-tags">
+            <span class="chip">UI Design</span>
+            <span class="chip">Responsive</span>
+            <span class="chip">Booking</span>
+          </div>
+          <div class="project-actions">
+            <a href="#" class="btn btn-primary">Live Demo</a>
+            <a href="#" class="btn btn-outline">GitHub</a>
+          </div>
+        </article>
+
+        <article class="project-card glass tilt-card reveal">
+          <div class="project-visual"></div>
+          <h3>Organic Marketplace</h3>
+          <p>
+            A marketplace concept for local organic products with modern branding,
+            product cards, and a simple user-friendly browsing experience.
+          </p>
+          <div class="project-tags">
+            <span class="chip">Branding</span>
+            <span class="chip">E-commerce</span>
+            <span class="chip">UX</span>
+          </div>
+          <div class="project-actions">
+            <a href="#" class="btn btn-primary">Live Demo</a>
+            <a href="#" class="btn btn-outline">GitHub</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="skills">
+      <div class="badge reveal">Skills</div>
+      <h2 class="section-title reveal">What I work with</h2>
+      <p class="section-subtitle reveal">
+        Group your skills in a way that feels easy to scan instead of showing one long boring list.
+      </p>
+
+      <div class="skills-grid">
+        <div class="skill-card glass reveal">
+          <h3>Frontend</h3>
+          <p>Interfaces that are modern, responsive, and visually polished.</p>
+          <div class="skill-list">
+            <span class="chip">HTML</span>
+            <span class="chip">CSS</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">React</span>
+          </div>
+        </div>
+
+        <div class="skill-card glass reveal">
+          <h3>Backend</h3>
+          <p>Structured logic and scalable features for real projects.</p>
+          <div class="skill-list">
+            <span class="chip">Node.js</span>
+            <span class="chip">Express</span>
+            <span class="chip">REST API</span>
+          </div>
+        </div>
+
+        <div class="skill-card glass reveal">
+          <h3>Database</h3>
+          <p>Data modeling and integration for practical applications.</p>
+          <div class="skill-list">
+            <span class="chip">MySQL</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">Supabase</span>
+          </div>
+        </div>
+
+        <div class="skill-card glass reveal">
+          <h3>Design</h3>
+          <p>Beautiful layout systems, color balance, and user-centered details.</p>
+          <div class="skill-list">
+            <span class="chip">Figma</span>
+            <span class="chip">UI/UX</span>
+            <span class="chip">Branding</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="process">
+      <div class="badge reveal">Work Process</div>
+      <h2 class="section-title reveal">How I build projects</h2>
+      <p class="section-subtitle reveal">
+        A simple process keeps the experience professional for both the client and the end user.
+      </p>
+
+      <div class="process-grid">
+        <div class="process-card glass reveal">
+          <div class="process-number">01</div>
+          <h3>Discover</h3>
+          <p>I understand the goal, audience, and visual direction before starting.</p>
+        </div>
+
+        <div class="process-card glass reveal">
+          <div class="process-number">02</div>
+          <h3>Design</h3>
+          <p>I plan a clean structure with modern UI and strong user experience.</p>
+        </div>
+
+        <div class="process-card glass reveal">
+          <div class="process-number">03</div>
+          <h3>Develop</h3>
+          <p>I turn the design into responsive and maintainable code.</p>
+        </div>
+
+        <div class="process-card glass reveal">
+          <div class="process-number">04</div>
+          <h3>Launch</h3>
+          <p>I optimize, test, and prepare the project for publishing and growth.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="contact">
+      <div class="badge reveal">Contact</div>
+      <h2 class="section-title reveal">Let’s build something creative</h2>
+      <p class="section-subtitle reveal">
+        This contact section is simple, clear, and friendly. Replace the placeholders with your real links and email.
+      </p>
+
+      <div class="contact-grid">
+        <div class="contact-card glass reveal">
+          <h3>Let’s work together</h3>
+          <p>
+            I’m available for portfolio websites, landing pages, business websites,
+            and modern web interfaces with a premium look and user-friendly feel.
+          </p>
+
+          <ul class="contact-list">
+            <li>Email: yourname@email.com</li>
+            <li>GitHub: github.com/yourusername</li>
+            <li>LinkedIn: linkedin.com/in/yourusername</li>
+            <li>Location: Algeria</li>
+          </ul>
+        </div>
+
+        <div class="contact-card glass reveal">
+          <h3>Send a message</h3>
+          <form>
+            <input type="text" placeholder="Your name" />
+            <input type="email" placeholder="Your email" />
+            <textarea placeholder="Tell me about your project"></textarea>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p>© 2026 Yasmine Hammache — Creative Developer Portfolio</p>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+      });
+    });
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Active nav on scroll
+    const sections = document.querySelectorAll("section[id]");
+    const navAnchors = document.querySelectorAll(".nav-links a");
+
+    const activateNav = () => {
+      let current = "";
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 150;
+        const sectionHeight = section.offsetHeight;
+        if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      navAnchors.forEach(a => {
+        a.classList.remove("active");
+        if (a.getAttribute("href") === `#${current}`) {
+          a.classList.add("active");
+        }
+      });
+    };
+
+    window.addEventListener("scroll", activateNav);
+    activateNav();
+
+    // 3D tilt for project cards
+    const tiltCards = document.querySelectorAll(".tilt-card");
+
+    tiltCards.forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateY = ((x / rect.width) - 0.5) * 12;
+        const rotateX = ((y / rect.height) - 0.5) * -12;
+
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+      });
+    });
+
+    // Hero scene subtle mouse movement
+    const heroScene = document.getElementById("heroScene");
+    if (heroScene) {
+      heroScene.addEventListener("mousemove", (e) => {
+        const rect = heroScene.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateY = ((x / rect.width) - 0.5) * 10;
+        const rotateX = ((y / rect.height) - 0.5) * -8;
+
+        heroScene.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      heroScene.addEventListener("mouseleave", () => {
+        heroScene.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    // Prevent fake form submit
+    const form = document.querySelector("form");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      alert("Connect this form to your email service or backend.");
+    });
+  </script>
+</body>
+</html>
